@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спортивная школа «Олимп» — Рейтинг участников</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #0f172a; color: #f8fafc; line-height: 1.6; }
+        header { background: linear-gradient(135deg, #1e3a8a, #0284c7); padding: 38px 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+        header h1 { font-size: 2.3rem; margin-bottom: 8px; }
+        header p { color: #e0f2fe; font-size: 1.05rem; }
+        .container { max-width: 1080px; margin: 30px auto; padding: 0 20px; }
+        h2 { font-size: 1.5rem; margin-bottom: 18px; border-left: 5px solid #38bdf8; padding-left: 12px; }
+
+        .top-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 35px; }
+        .top-card { background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; transition: transform 0.2s; }
+        .top-card:hover { transform: translateY(-4px); }
+        .rank-1 { border: 2px solid #facc15; box-shadow: 0 0 20px rgba(250, 204, 21, 0.15); }
+        .rank-2 { border: 2px solid #cbd5e1; }
+        .rank-3 { border: 2px solid #d97706; }
+
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-bottom: 10px; color: #0f172a; background: #38bdf8; }
+        .rank-1 .badge { background: #facc15; }
+        .rank-2 .badge { background: #cbd5e1; }
+        .rank-3 .badge { background: #f59e0b; }
+
+        .sport { color: #38bdf8; font-weight: 600; margin: 5px 0; }
+        .score-box { margin-top: 12px; padding-top: 10px; border-top: 1px solid #334155; display: flex; justify-content: space-between; font-weight: bold; }
+
+        .controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 15px; }
+        .search-input { max-width: 300px; }
+
+        .table-wrapper { background: #1e293b; border-radius: 12px; overflow-x: auto; margin-bottom: 35px; border: 1px solid #334155; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid #334155; }
+        th { background: #0f172a; color: #94a3b8; font-size: 0.85rem; text-transform: uppercase; }
+        tr:hover { background: #273549; }
+
+        .status-best { background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; }
+        .status-regular { color: #94a3b8; font-size: 0.85rem; }
+
+        .form-card { background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; }
+        input:focus { outline: none; border-color: #38bdf8; }
+        button { background: #0284c7; color: white; border: none; padding: 12px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+        button:hover { background: #0369a1; }
+        .btn-del { background: #dc2626; padding: 6px 10px; font-size: 0.8rem; }
+        .btn-del:hover { background: #b91c1c; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Спортивная школа «Олимп»</h1>
+    <p>Официальный портал воспитанников и рейтинг лучших спортсменов</p>
+</header>
+
+<div class="container">
+    <h2>🏆 Лучшие участники школы (Топ-3)</h2>
+    <div class="top-grid" id="topGrid"></div>
+
+    <div class="controls">
+        <h2 style="margin-bottom: 0;">📋 Общий список участников</h2>
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по имени или спорту...">
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>ФИО спортсмена</th>
+                    <th>Вид спорта</th>
+                    <th>Возраст</th>
+                    <th>Награды</th>
+                    <th>Баллы</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody id="athletesTable"></tbody>
+        </table>
+    </div>
+
+    <h2>➕ Добавить нового участника</h2>
+    <div class="form-card">
+        <form id="addForm">
+            <div class="form-grid">
+                <input type="text" id="name" placeholder="ФИО спортсмена" required>
+                <input type="text" id="sport" placeholder="Вид спорта (напр. Бокс)" required>
+                <input type="number" id="age" placeholder="Возраст" min="6" max="30" required>
+                <input type="number" id="points" placeholder="Баллы (0-100)" min="0" max="100" required>
+                <input type="text" id="medals" placeholder="Медали (напр. 2 золотых)">
+            </div>
+            <button type="submit">Добавить в рейтинг</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const defaultAthletes = [
+        { id: 1, name: "Азамат Токтосунов", sport: "Вольная борьба", age: 17, points: 98, medals: "5 золотых, 2 серебряных" },
+        { id: 2, name: "Айгерим Садыкова", sport: "Лёгкая атлетика", age: 16, points: 95, medals: "4 золотых, 3 серебряных" },
+        { id: 3, name: "Эрлан Бекмуратов", sport: "Бокс", age: 18, points: 91, medals: "3 золотых, 1 бронзовая" },
+        { id: 4, name: "Данияр Касымов", sport: "Дзюдо", age: 15, points: 84, medals: "2 золотых, 2 серебряных" },
+        { id: 5, name: "Мадина Осмонова", sport: "Плавание", age: 16, points: 79, medals: "1 золотая, 4 бронзовых" },
+        { id: 6, name: "Тимур Алиев", sport: "Футбол", age: 17, points: 74, medals: "2 серебряных" }
+    ];
+
+    let athletes = JSON.parse(localStorage.getItem("sport_school_athletes")) || defaultAthletes;
+
+    function saveAndRender() {
+        localStorage.setItem("sport_school_athletes", JSON.stringify(athletes));
+        render();
+    }
+
+    function deleteAthlete(id) {
+        athletes = athletes.filter(a => a.id !== id);
+        saveAndRender();
+    }
+
+    function render() {
+        const query = document.getElementById("searchInput").value.toLowerCase();
+        const sorted = [...athletes].sort((a, b) => b.points - a.points);
+        const top3 = sorted.slice(0, 3);
+
+        // Отрисовка Топ-3
+        const topGrid = document.getElementById("topGrid");
+        topGrid.innerHTML = top3.map((a, idx) => `
+            <div class="top-card rank-${idx + 1}">
+                <span class="badge">${idx + 1} место</span>
+                <h3>${a.name}</h3>
+                <div class="sport">${a.sport} (${a.age} лет)</div>
+                <div>Награды: ${a.medals}</div>
+                <div class="score-box">
+                    <span>Рейтинг:</span>
+                    <span style="color: #38bdf8;">${a.points} баллов</span>
+                </div>
+            </div>
+        `).join("");
+
+        // Отрисовка общей таблицы с учётом поиска
+        const filtered = sorted.filter(a =>
+            a.name.toLowerCase().includes(query) || a.sport.toLowerCase().includes(query)
+        );
+
+        const tbody = document.getElementById("athletesTable");
+        tbody.innerHTML = filtered.map((a) => {
+            const realRank = sorted.findIndex(item => item.id === a.id) + 1;
+            const statusHtml = realRank <= 3
+                ? `<span class="status-best">★ Лучший (Топ-${realRank})</span>`
+                : `<span class="status-regular">Основной состав</span>`;
+
+            return `
+                <tr>
+                    <td>${realRank}</td>
+                    <td><strong>${a.name}</strong></td>
+                    <td>${a.sport}</td>
+                    <td>${a.age}</td>
+                    <td>${a.medals}</td>
+                    <td><strong>${a.points}</strong></td>
+                    <td>${statusHtml}</td>
+                    <td><button class="btn-del" onclick="deleteAthlete(${a.id})">Удалить</button></td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    document.getElementById("addForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const name = document.getElementById("name").value.trim();
+        const sport = document.getElementById("sport").value.trim();
+        const age = parseInt(document.getElementById("age").value, 10);
+        const points = parseInt(document.getElementById("points").value, 10);
+        const medals = document.getElementById("medals").value.trim() || "Нет наград";
+
+        if (name && sport) {
+            athletes.push({ id: Date.now(), name, sport, age, points, medals });
+            this.reset();
+            saveAndRender();
+        }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", render);
+
+    render();
+</script>
+
+</body>
+</html>
